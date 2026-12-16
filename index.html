@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Generate directory trees for README files. Filter local folders, preview the tree and export plain text or Markdown offline.">
+  <meta property="og:title" content="RepoTree — Directory tree generator">
+  <meta property="og:description" content="Turn a folder into a README-ready tree. Preview, filter and copy Markdown directly in your browser.">
+  <meta property="og:image" content="https://teamninja999.github.io/RepoTree/docs/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>RepoTree — Directory tree generator</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="tree.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Tools">
+      <div class="brand"><img src="logo.svg" width="34" height="34" alt="">RepoTree</div>
+      <a class="source" href="https://github.com/TeamNinja999/RepoTree" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub" title="View source on GitHub"><i data-icon="code"></i> <span>Source</span></a>
+      <button id="help" class="quiet"><i data-icon="book"></i>How it works</button>
+      <button id="theme" class="square quiet" aria-label="Switch to light mode"><i data-icon="sun"></i></button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Directory tree generator<span>.</span></h1>
+        <p>Turn any folder into a clean, shareable tree for your README.</p>
+      </div>
+      <span class="privacy"><i data-icon="shield"></i> Files stay on your device</span>
+    </div>
+    <div class="workspace">
+      <section id="drop" aria-label="Select a project">
+        <svg class="art" viewBox="0 0 120 72" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M23 57V17q0-5 5-5h21l9 9h31q5 0 5 5v32z" fill="currentColor" fill-opacity=".22" stroke-width="1.6"/>
+            <path d="M35 37l-2-12 47-7 3 17" fill="var(--panel)" stroke-opacity=".65"/>
+            <path d="M34 38V26h52v10" fill="var(--paper)"/>
+            <path d="M23 56l8-21q1-4 6-4h60q5 0 3 5l-8 22q-1 3-5 3H27q-5 0-4-5z" fill="var(--folder)" stroke-width="1.7"/>
+            <path d="M10 28h8m-4-4v8m83-22h10m-5-5v10M106 52h6m-3-3v6" stroke-width="1.6"/>
+            <path d="M5 45h1m72-35h1m-62 2h1" stroke-width="2.5"/>
+          </g>
+        </svg>
+        <h2 id="dropTitle">Drop a folder here</h2>
+        <input type="file" id="picker" webkitdirectory multiple hidden>
+        <button class="primary" id="choose"><i data-icon="open"></i>Choose folder</button>
+        <button id="reset" class="quiet" hidden>Restore sample</button>
+      </section>
+      <section class="card settings" aria-labelledby="settingsTitle">
+        <h2 id="settingsTitle"><i data-icon="sliders"></i>Tree settings</h2>
+        <label>Tree style
+          <select id="style">
+            <option value="classic">Classic</option>
+            <option value="rounded">Rounded</option>
+            <option value="ascii">ASCII</option>
+          </select>
+        </label>
+        <label>Max depth
+          <select id="depth">
+            <option value="0">Unlimited</option>
+            <option value="1">1 level</option>
+            <option value="2">2 levels</option>
+            <option value="3">3 levels</option>
+            <option value="4">4 levels</option>
+            <option value="5">5 levels</option>
+            <option value="10">10 levels</option>
+          </select>
+        </label>
+        <label>Show files<input type="checkbox" role="switch" id="files" checked></label>
+        <label>Show hidden items<input type="checkbox" role="switch" id="hidden"></label>
+        <div class="ignore">
+          <label for="ignore">Ignore names</label>
+          <div class="tags" id="tags">
+            <input id="ignore" placeholder="Add name…" autocomplete="off" spellcheck="false" aria-describedby="hint">
+          </div>
+          <small id="hint">Press Enter or use commas to add names.</small>
+        </div>
+      </section>
+      <section class="card preview" aria-label="Tree preview">
+        <div class="toolbar">
+          <h2><i data-icon="terminal"></i>Preview</h2>
+          <span id="sample">Sample</span>
+          <div class="modes" role="group" aria-label="Output format">
+            <button id="plain" aria-pressed="true">Tree</button>
+            <button id="markdown" aria-pressed="false">Markdown</button>
+          </div>
+        </div>
+        <div id="output" tabindex="0" aria-label="Directory tree"></div>
+        <div class="actions">
+          <div class="stats" aria-live="polite">
+            <span><i data-icon="folder"></i><span id="dirCount"></span></span>
+            <span><i data-icon="file"></i><span id="fileCount"></span></span>
+          </div>
+          <button class="square" id="download" title="Download text" aria-label="Download text"><i data-icon="download"></i></button>
+          <button class="primary" id="copy"><i data-icon="copy"></i><span>Copy tree</span></button>
+        </div>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to generate a tree.</noscript>
+  </main>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <form method="dialog"><h2 id="guideTitle">How it works</h2><button class="quiet square" aria-label="Close"><i data-icon="x"></i></button></form>
+    <ol>
+      <li><strong>Choose or drop one folder.</strong> Your browser may call this an upload. RepoTree uses names and relative paths locally. It never opens file contents or sends data anywhere.</li>
+      <li><strong>Adjust the tree.</strong> Depth counts levels below the root. Hidden items start with a dot. Ignore names match exactly at any level, including capitalization. Remove a chip to bring an item back.</li>
+      <li><strong>Choose Tree or Markdown.</strong> Copy the result or download a .txt or .md file. Markdown adds a code block for GitHub. Line numbers and colored icons are for the preview only.</li>
+    </ol>
+    <p>Folder pickers can omit empty directories. Review the names before sharing.</p>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
